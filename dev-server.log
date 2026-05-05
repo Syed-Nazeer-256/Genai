@@ -1,0 +1,44 @@
+
+> hand_scroll_reel@0.1.0 dev
+> next dev --hostname 127.0.0.1 --port 3000
+
+▲ Next.js 16.2.2 (Turbopack)
+- Local:         http://127.0.0.1:3000
+- Network:       http://127.0.0.1:3000
+✓ Ready in 629ms
+
+○ Compiling / ...
+ GET / 200 in 5.9s (next.js: 5.4s, application-code: 569ms)
+ GET / 200 in 152ms (next.js: 11ms, application-code: 141ms)
+✓ Compiled in 146ms
+✓ Compiled in 663ms
+▲ Next.js 16.2.2 (Turbopack)
+- Local:         http://127.0.0.1:3000
+- Network:       http://127.0.0.1:3000
+✓ Ready in 510ms
+
+ GET /sitemap.xml 200 in 615ms (next.js: 558ms, application-code: 58ms)
+ GET /robots.txt 200 in 906ms (next.js: 894ms, application-code: 13ms)
+ GET /__missing 404 in 1434ms (next.js: 1181ms, application-code: 253ms)
+✓ Compiled in 113ms
+ GET /sitemap.xml 200 in 70ms (next.js: 65ms, application-code: 5ms)
+ GET /robots.txt 200 in 60ms (next.js: 53ms, application-code: 7ms)
+ GET / 200 in 417ms (next.js: 162ms, application-code: 256ms)
+ GET / 200 in 173ms (next.js: 8ms, application-code: 164ms)
+✓ Compiled in 69ms
+✓ Compiled in 67ms
+ GET /manifest.webmanifest 200 in 397ms (next.js: 383ms, application-code: 14ms)
+ GET / 200 in 408ms (next.js: 100ms, application-code: 308ms)
+ GET /sitemap.xml 200 in 39ms (next.js: 32ms, application-code: 7ms)
+ GET /robots.txt 200 in 66ms (next.js: 63ms, application-code: 4ms)
+ GET / 200 in 92ms (next.js: 5ms, application-code: 87ms)
+ GET / 200 in 205ms (next.js: 9ms, application-code: 196ms)
+ GET /manifest.webmanifest 200 in 18ms (next.js: 11ms, application-code: 7ms)
+ GET / 200 in 2.2s (next.js: 1969ms, application-code: 198ms)
+ GET / 200 in 120ms (next.js: 9ms, application-code: 111ms)
+ GET /manifest.webmanifest 200 in 52ms (next.js: 17ms, application-code: 35ms)
+ GET / 200 in 473ms (next.js: 19ms, application-code: 453ms)
+ GET /manifest.webmanifest 200 in 51ms (next.js: 22ms, application-code: 29ms)
+ GET / 200 in 124ms (next.js: 5ms, application-code: 120ms)
+ GET /manifest.webmanifest 200 in 14ms (next.js: 7ms, application-code: 7ms)
+[?25h

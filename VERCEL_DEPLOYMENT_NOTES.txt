@@ -1,0 +1,47 @@
+VERCEL DEPLOYMENT NOTES
+Generated: 2026-05-05
+
+Project
+- Framework: Next.js 16.2.2, App Router
+- Node runtime: >=20.11.0
+- Install command: npm install
+- Build command: npm run build
+- Output: standard Next.js build, no custom output directory
+- Production start command for local smoke tests: npm run start
+
+Recommended Vercel environment variable
+- NEXT_PUBLIC_SITE_URL
+- Value: set this to the final production URL, for example https://www.rapyder.com or the dedicated campaign domain.
+- If this is not set, the app uses VERCEL_PROJECT_PRODUCTION_URL when Vercel exposes it, then falls back to https://www.rapyder.com.
+
+Generated static routes
+- /
+- /robots.txt
+- /sitemap.xml
+- /manifest.webmanifest
+- /_not-found
+
+Production checks completed locally
+- npm.cmd run lint: passed
+- npm.cmd run build: passed
+- Temporary production server on http://127.0.0.1:3001 returned HTTP 200 for /, /robots.txt, /sitemap.xml, and /manifest.webmanifest
+- Dev server on http://127.0.0.1:3000 returned HTTP 200
+- robots.txt returned Host: www.rapyder.com and Sitemap: https://www.rapyder.com/sitemap.xml
+
+Important implementation notes
+- Hero and method frame sequences now stream with limited concurrency instead of blocking on all frames.
+- The first renderable frame unlocks the canvas; fast scroll uses the nearest loaded frame as a fallback.
+- Mobile devices load every second frame in the scroll sequences and use nearest-frame fallback to reduce payload pressure.
+- Mobile annotation cards are clamped inside the viewport so desktop card coordinates do not overflow narrow screens.
+- The method sequence begins loading only when the section is near the viewport.
+- Reduced-motion users skip Lenis smooth scrolling and the CTA shader renders as a static frame.
+- The page prevents horizontal overflow and trims the headline frame on very small screens.
+- FAQ content is visible on the page and has matching FAQPage JSON-LD.
+- The use-case archive has id="use-cases" for CTA anchor navigation.
+- Security headers and moderate cache headers for frame assets are configured in next.config.ts.
+
+Before final production launch
+- Replace NEXT_PUBLIC_SITE_URL with the final live domain in Vercel settings.
+- Add a branded Open Graph image if the final creative direction requires rich social previews.
+- Run a Lighthouse pass against the Vercel Preview URL on desktop and mobile.
+- Confirm the frame assets are final before relying on the cache policy.

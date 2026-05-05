@@ -1,0 +1,1228 @@
+APP HANDOFF SUMMARY
+Generated: 2026-05-05
+Project root: S:\big-bang-devini-main
+
+Purpose
+This is a one-page cinematic scroll experience titled "Origin — A Brief History of the Universe". The experience moves through four chapters:
+1. ORIGIN / 001: a scroll-scrubbed universe-origin frame sequence.
+2. WITNESS / 002: a scroll-scrubbed eye/witness frame sequence.
+3. ARCHIVE / 003: an infinite draggable archive of CSS-generated cosmic object cards.
+4. CHAPTER IV / 004: a full-screen Devini call-to-action over a live WebGL shader.
+
+The app is not a typical static marketing layout. It is a full-screen visual essay with sticky scroll chapters, canvas image sequences, glass annotation cards, film grain, high-contrast black/white/amber typography, and subtle motion/drag interactions.
+
+
+LOCAL NEXT.JS CONTEXT
+
+The repo contains an AGENTS.md warning that this is Next.js 16 and local docs must be checked before code changes. I read the relevant local docs under node_modules\next\dist\docs\01-app:
+- Project structure and organization
+- Layouts and pages
+- CSS
+- Image optimization
+
+Relevant result:
+- This uses the App Router.
+- Routes live under src\app.
+- src\app\layout.tsx is the required root layout and owns the html/body shell.
+- src\app\page.tsx exposes the only public page route: /.
+- Global CSS is imported once from the root layout.
+- Static public assets are served from /public paths, e.g. /frames/frame_0001.jpg.
+
+
+TECH STACK
+
+Runtime and framework:
+- Next.js 16.2.2
+- React 19.2.4
+- React DOM 19.2.4
+- TypeScript 5
+
+Styling:
+- Tailwind CSS 4 through @tailwindcss/postcss
+- Global CSS in src\app\globals.css
+- No CSS modules
+- No component library
+
+Motion and interaction:
+- lenis 1.3.21 for global smooth scrolling
+- framer-motion 12.38.0 for the animated hero headline
+- smooothy ^0.0.35 for the draggable/infinite archive sliders
+- WebGL2 directly in src\components\ui\atc-shader.tsx for the CTA shader
+
+Icons:
+- @phosphor-icons/react, currently only ArrowUpRight in the CTA primary button.
+
+Fonts:
+- Geist and Geist Mono loaded through next/font/google in src\app\layout.tsx.
+- CSS variables exposed as --font-geist-sans and --font-geist-mono.
+- The package "geist" is listed in package.json but the app currently uses next/font/google instead.
+
+Scripts:
+- npm run dev: next dev
+- npm run build: next build
+- npm run start: next start
+- npm run lint: eslint
+
+
+APP STRUCTURE
+
+Root files:
+- package.json: dependencies and scripts.
+- next.config.ts: empty NextConfig object, no custom image/asset config.
+- postcss.config.mjs: Tailwind PostCSS plugin.
+- tsconfig.json: strict TypeScript, bundler module resolution, alias @/* -> ./src/*.
+- eslint.config.mjs: Next core web vitals plus TypeScript lint config.
+
+Runtime source:
+- src\app\layout.tsx: root html/body, font setup, metadata, SmoothScrollProvider.
+- src\app\page.tsx: page composition, imports Hero, Witness, Cosmos, CTA.
+- src\app\globals.css: Tailwind import, theme tokens, global utilities, animation effects.
+- src\components\providers\SmoothScrollProvider.tsx: Lenis smooth scroll.
+- src\components\sections\Hero.tsx: Chapter I, universe frame sequence.
+- src\components\sections\Witness.tsx: Chapter II, eye/witness frame sequence.
+- src\components\sections\Cosmos.tsx: Chapter III, draggable cosmic archive.
+- src\components\sections\CTA.tsx: Chapter IV, Devini CTA.
+- src\components\ui\EyebrowBadge.tsx: shared pill badge.
+- src\components\ui\atc-shader.tsx: WebGL shader canvas.
+
+Static assets:
+- public\frames: 121 JPGs, frame_0001.jpg through frame_0121.jpg, 1920x1080, total 13,739,026 bytes.
+- public\frames-2: 97 JPGs, frame_0001.jpg through frame_0097.jpg, 1920x1080, total 10,802,540 bytes.
+- videos\source-frames-1.mp4: 10,297,898 bytes, source video for first frame sequence.
+- videos\source-frames-2.mp4: 8,564,934 bytes, source video for second frame sequence.
+- public\file.svg, globe.svg, next.svg, vercel.svg, window.svg: default assets, not used by the current UI.
+- src\app\favicon.ico: route favicon.
+
+Non-runtime folders:
+- skills\add-hand-tracking and skills\3d-scroll-website contain skill/reference docs and are not imported by the app.
+
+
+ROUTE AND RENDER TREE
+
+Only route:
+- / from src\app\page.tsx
+
+Render order:
+RootLayout
+  html lang="en" class="[Geist vars] antialiased"
+    body
+      SmoothScrollProvider
+        main
+          Hero
+          Witness
+          Cosmos
+          CTA
+
+Root metadata:
+- title: "Origin — A Brief History of the Universe"
+- description: "Scroll through 13.8 billion years. From the singularity to the cosmic web — a visual essay on the origin of the universe."
+
+
+GLOBAL DESIGN SYSTEM
+
+CSS variables in :root:
+- --background: #f5f5f5
+- --foreground: #09090b
+- --muted: #71717a
+- --card-bg: #ffffff
+- --card-shadow: layered low-opacity black shadows plus an inset white highlight.
+- --pill-shadow: lighter layered shadow for pill surfaces.
+
+Tailwind theme mappings:
+- --color-background -> var(--background)
+- --color-foreground -> var(--foreground)
+- --color-muted -> var(--muted)
+- --font-sans -> var(--font-geist-sans)
+- --font-mono -> var(--font-geist-mono)
+
+Base html/body:
+- Background: #f5f5f5
+- Text: #09090b
+- Font: Geist Sans, then system-ui, sans-serif
+- Font smoothing: antialiased on WebKit and Firefox
+
+Note: the base page is light, but every visible section in the actual page uses bg-black, so the visible experience is a dark cinematic page.
+
+Reusable global classes:
+
+.card-surface
+- White card background.
+- 20px border radius.
+- Uses --card-shadow.
+- Border: 1px solid rgba(0,0,0,0.06).
+- Currently defined but not used by the live sections.
+
+.pill-surface
+- White pill background.
+- Full pill radius.
+- Uses --pill-shadow.
+- Border: 1px solid rgba(0,0,0,0.05).
+- Currently defined but not used by the live sections.
+
+.scroll-animation
+- Height: 400vh desktop.
+- Height: 350vh at max-width 1024px.
+- Height: 300vh at max-width 768px.
+- Used by Hero and Witness to create long scroll regions around a sticky 100vh viewport.
+
+Lenis global classes:
+- html.lenis and html.lenis body get height: auto.
+- .lenis.lenis-smooth disables native scroll-behavior to let Lenis own smoothness.
+- [data-lenis-prevent] gets overscroll-behavior: contain.
+- .lenis.lenis-stopped gets overflow: hidden.
+
+.hero-dot
+- Applies hero-pulse animation: opacity 0.55 -> 1 -> 0.55 over 1.4s, ease-in-out, infinite.
+- Used on EyebrowBadge dots and the CTA secondary button dot.
+
+.text-shimmer-base
+- White text.
+- Text shadow: 0 2px 18px rgba(0,0,0,0.6), 0 0 32px rgba(0,0,0,0.4).
+- Used on Hero headline lines.
+
+.text-shimmer-overlay
+- Animated text gradient using transparent/white/amber stops.
+- background-size: 220% 100%.
+- animation: shimmer-pan 5.5s linear infinite.
+- mix-blend-mode: screen.
+- Currently defined but not applied in the visible UI.
+
+.headline-frame and related classes
+- Used only by Hero AnimatedHeadline.
+- Adds a subtle rectangular frame around the headline with animated amber tracing edges.
+- ::before static border: inset -18px -28px, border rgba(255,255,255,0.08), radius 14px.
+- .trace-edge h/v create horizontal and vertical 1px tracks around the frame.
+- .seg elements animate around all four edges in 4s loops with staggered delays.
+- .headline-corner creates 14x14 amber corner brackets, with drop shadow and blinking animation.
+
+.film-grain
+- Absolute overlay inset -50%, z-index 25, opacity 0.55, mix-blend-mode soft-light.
+- Uses inline SVG feTurbulence data URL as a grain texture.
+- background-size: 200px 200px.
+- animation: film-grain-shift 0.7s steps(6) infinite.
+- ::after adds a second grain layer with 380px size, opacity 0.45, overlay blend, reverse animation.
+- Used in Hero, Witness, and inside every Cosmos tile.
+
+.cosmic-slider
+- touch-action: pan-y.
+- Allows vertical page scroll while horizontal drag is handled by smooothy.
+
+.cosmic-tile
+- transform-origin: 50% 50%.
+- will-change: transform, filter.
+- Default shadow: large black depth shadow plus inset white highlight.
+- Hover shadow adds amber glow and stronger depth.
+
+
+TYPOGRAPHY SYSTEM
+
+Main display headings:
+- Hero h1: text-4xl -> md:text-6xl -> lg:text-[88px], font-semibold, tracking-tighter, leading 1.02, max-width 18ch.
+- Witness h2: text-4xl -> md:text-6xl -> lg:text-[88px], font-semibold, tracking-tighter, leading 1.02, max-width 20ch.
+- Cosmos h2: text-4xl -> md:text-6xl -> lg:text-[88px], font-semibold, tracking-tighter, leading 0.98, max-width 20ch.
+- CTA h2: text-5xl -> md:text-7xl -> lg:text-[124px], font-bold, tracking-tighter, leading 0.92, max-width 18ch.
+
+Body copy:
+- text-base on mobile.
+- md:text-lg on larger screens.
+- leading-relaxed.
+- max-width 52ch.
+- Color generally white/65 or white/70.
+
+Tiny system/meta text:
+- Geist Mono via font-mono.
+- Usually text-[10px] or text-[11px].
+- Uppercase.
+- Wide letter spacing: tracking-[0.28em] or tracking-[0.32em].
+- Used in headers, footers, progress labels, card labels, and catalog metadata.
+
+Annotation card titles:
+- text-2xl on mobile.
+- md:text-[28px].
+- font-medium.
+- leading 0.98.
+- tracking-tight.
+
+Annotation row labels:
+- font-mono text-[9px] uppercase tracking-[0.22em] text-white/55.
+- Small amber 4px dot before label.
+
+Annotation values:
+- text-sm -> md:text-base.
+- font-medium.
+- leading-tight.
+- tracking-tight.
+- text-white.
+
+Cosmos tile text:
+- Catalog: font-mono text-[10px] uppercase tracking-[0.28em] text-white/85.
+- Classification pill: font-mono text-[8.5px] uppercase tracking-[0.22em], border white/15, bg-black/40.
+- RA vertical label: font-mono text-[8.5px] uppercase tracking-[0.32em] text-white/35, writing-mode vertical-rl, rotated 180deg.
+- Object name: text-base -> md:text-lg, font-semibold, leading-none, tracking-tight.
+- Tile index: font-mono text-[9px] uppercase tracking-[0.22em] text-white/50.
+- Tile distance/observed line: font-mono text-[9px] uppercase tracking-[0.22em] text-white/55 and white/45.
+
+
+COLOR AND MATERIAL LANGUAGE
+
+Dominant colors:
+- Background: black for all visible sections.
+- Text: white with opacity steps, usually white/40, white/45, white/50, white/55, white/65, white/70, white/85.
+- Accent: amber/yellow, mainly amber-300, amber-400, amber-500, amber-200, #fde68a.
+- Secondary accent: indigo pulse dot in EyebrowBadge.
+- Archive object colors add cyan, pink, purple, red, emerald, blue, orange.
+
+Material style:
+- Full-screen black cinematic canvas backgrounds.
+- Radial vignette overlays for legibility.
+- Thin 2px progress/divider lines.
+- Glass cards: border white/15, bg-white/[0.06], backdrop-blur-2xl, backdrop-saturate-150, large soft black shadow.
+- Buttons: pill shapes, white primary, translucent glass secondary.
+- Cards/tiles have high contrast and glow but avoid heavy chrome.
+
+
+SHARED COMPONENT: EYEBROW BADGE
+
+File: src\components\ui\EyebrowBadge.tsx
+
+Markup:
+- span containing a pulsing dot and children.
+
+Default style:
+- inline-flex items-center gap-2
+- rounded-full
+- border border-white/60
+- bg-white/40
+- px-3 py-1.5
+- text-[10px]
+- font-medium
+- uppercase
+- tracking-[0.18em]
+- text-zinc-600
+- shadow-sm
+- backdrop-blur-md
+
+Default dot:
+- h-1.5 w-1.5
+- rounded-full
+- bg-indigo-500
+- hero-dot pulse animation
+
+Usage:
+- All four sections pass className overrides: !border-white/15 !bg-white/5 !text-white/70.
+- The dot remains indigo in those usages because the override does not target the child dot.
+
+Eyebrow copy:
+- "Chapter I · The Origin"
+- "Chapter II · The Witness"
+- "Chapter III · The Archive"
+- "Chapter IV · The Invitation"
+
+
+GLOBAL SMOOTH SCROLL
+
+File: src\components\providers\SmoothScrollProvider.tsx
+
+Client-only provider:
+- Sets window.history.scrollRestoration = "manual" when available.
+- Detects Safari with user-agent regex.
+- Creates a Lenis instance with:
+  - lerp: 0.1 on Safari, 0.08 elsewhere
+  - duration: 1.1
+  - smoothWheel: true
+  - syncTouch: false on Safari, true elsewhere
+  - touchMultiplier: 1.2
+  - wheelMultiplier: 1
+- Drives Lenis through requestAnimationFrame.
+- Cancels RAF and destroys Lenis on unmount.
+
+Behavioral note:
+- The whole page has smooth wheel/touch scrolling.
+- Hero and Witness then read actual section scroll progress and map it to canvas frames.
+- Only Cosmos checks prefers-reduced-motion. Hero, Witness, and CTA still animate regardless of reduced-motion preference.
+
+
+CHAPTER I: HERO / ORIGIN
+
+File: src\components\sections\Hero.tsx
+
+Purpose:
+- Opens the experience with a scroll-scrubbed 121-frame visual journey from singularity to cosmic web.
+- Presents centered intro copy that fades out quickly as the user scrolls.
+- Shows timed scientific annotation cards tied to scroll progress.
+
+Client component:
+- Uses React useEffect/useRef/useState.
+- Uses framer-motion for the animated headline.
+- Uses EyebrowBadge.
+
+Assets:
+- FRAME_COUNT = 121.
+- FRAME_PATH: /frames/frame_0001.jpg through /frames/frame_0121.jpg.
+- Each JPG is 1920x1080.
+
+Section layout:
+- section class: scroll-animation relative bg-black.
+- Inside: sticky top-0 h-screen w-full overflow-hidden.
+- Canvas: absolute inset-0 h-full w-full.
+- Film grain overlay.
+- Center radial vignette: transparent until 45%, black 55% at edges.
+- Top gradient: h-40, from black/70 to transparent.
+- Bottom gradient: h-48, from black/80 to transparent.
+
+Image preload:
+- On mount, creates Image objects for all 121 frames.
+- Updates loadProgress = loadedCount / FRAME_COUNT.
+- Sets loaded true when all frames have either loaded or errored.
+- Errors count as done, so the loader can finish even if a frame fails.
+
+Loading overlay:
+- Visible while !loaded.
+- Full black overlay, z-30, centered.
+- Copy: "Compressing 13.8 billion years"
+- Progress rail: 2px high, 16rem wide, white/10.
+- Fill: amber gradient from amber-300 to amber-500, scaleX(loadProgress).
+- Numeric percent in Geist Mono, text-[10px], zinc-500.
+
+Canvas drawing:
+- Draws current frame as cover-fit against viewport.
+- Uses devicePixelRatio in canvas size and ctx.setTransform for crisp rendering.
+- Keeps image aspect ratio.
+- If viewport ratio is wider than image ratio, image fills width.
+- Else image fills height.
+- On screens <=768px, draw size is multiplied by 1.3 to crop closer and avoid letterboxing.
+- Redraws on resize and scroll.
+
+Scroll progress:
+- progress = clamp(-section.getBoundingClientRect().top / (section.offsetHeight - window.innerHeight), 0..1).
+- frameIndex = floor(progress * 121), clamped to 120.
+- requestAnimationFrame throttles scroll handling.
+
+Top scroll progress:
+- 2px line at top, bg-white/10.
+- Fill uses amber-300 to amber-500 gradient.
+- Fill transform scaleX(progress).
+
+Header:
+- Container: absolute top, z-20, flex justify-between, px-6 py-6, md:px-10.
+- Left copy: "ORIGIN / 001"
+  - font-mono text-[11px] uppercase tracking-[0.28em] text-white/70.
+- Right copy: "A scroll through deep time"
+  - hidden on mobile, md:block.
+  - font-mono text-[11px] uppercase tracking-[0.28em] text-white/50.
+
+Intro block:
+- absolute inset-0 z-10.
+- flex column, centered both axes.
+- px-6, text-center, text-white.
+- Fades and moves on scroll:
+  - opacity = max(0, 1 - progress / 0.08)
+  - transform = translateY(progress * 40px)
+- This means the intro is almost gone after about 8% of the chapter scroll.
+
+Headline animation:
+- Component: AnimatedHeadline.
+- lineOne: "Everything began"
+- lineTwo: "with nothing."
+- h1 class: headline-frame mt-6 max-w-[18ch] text-4xl font-semibold leading-[1.02] tracking-tighter md:text-6xl lg:text-[88px].
+- aria-label: "Everything began with nothing."
+- Each character is split into a motion.span.
+- Letter initial state: opacity 0, y 0.55em, filter blur(8px).
+- Letter show state: opacity 1, y 0, blur(0).
+- Transition: spring, stiffness 220, damping 22.
+- Container staggers children by 0.035s with 0.25s delay.
+- Uses .headline-frame, .headline-corner, .trace-edge, and .text-shimmer-base.
+
+Hero copy:
+- Eyebrow: "Chapter I · The Origin"
+- H1: "Everything began" / "with nothing."
+- Paragraph:
+  "13.8 billion years ago, the universe was a point smaller than an atom. Scroll to watch it become galaxies, stars — and you."
+- Scroll prompt:
+  - Label: "Scroll"
+  - Mono, text-[10px], uppercase, tracking-[0.32em].
+  - Vertical 1px line, h-10, gradient white/40 to transparent.
+- Bottom timecode:
+  - "T + 0.000 → 13.8 Gyr"
+  - Hidden on mobile, md:block.
+  - absolute bottom-6 right-6, font-mono text-[10px] uppercase tracking-[0.28em] text-white/40.
+
+Annotation card shared style:
+- Wrapper: absolute, width 78vw, max-width 360px; on md, width 26vw and max-width 380px.
+- Position: left/top in viewport percentages from each annotation's card coordinates.
+- Card: rounded-[22px], border white/15, bg-white/[0.06], p-5 -> md:p-6, text-white, shadow 0 24px 60px -20px rgba(0,0,0,0.6), backdrop-blur-2xl, backdrop-saturate-150.
+- Era: font-mono text-[9px] uppercase tracking-[0.28em] text-white/55.
+- Title: mt-2, text-2xl -> md:text-[28px], font-medium, leading-[0.98], tracking-tight.
+- Rows: mt-5, vertical space 3.5.
+- Label: flex, amber dot, font-mono text-[9px], uppercase, tracking-[0.22em], text-white/55.
+- Value: mt-1, text-sm -> md:text-base, font-medium, leading-tight, tracking-tight, text-white.
+- Pill: inline-flex, rounded-full, border white/15, bg-black/30, py-0.5, pl-1, pr-2.5.
+- Pill tag: amber-400/95 rounded-full, px-1.5 py-0.5, font-mono text-[8.5px], font-semibold, uppercase, tracking-wider, text-black.
+- Pill text: font-mono text-[9.5px], uppercase, tracking-[0.18em], text-white/85.
+- Hero cards include footer: "Visible in" with three tiny dots.
+
+Leader lines:
+- Hero only.
+- A small circular target marker sits at annotation point coordinates.
+- Marker: h-7 w-7, border white/95, bg-black/30, rounded-full, centered by -translate-x/y-1/2.
+- Inner dot: h-1.5 w-1.5, bg-white.
+
+Hero annotations:
+1. id: singularity
+   Visible progress: 0.10 to 0.32.
+   Era: "T = 0 · Planck Era"
+   Title: "Singularity"
+   Rows:
+   - Temperature: "10³² K"
+   - Density pill: tag "ρ ≈", text "10⁹³ g · cm⁻³"
+   Point: x 56%, y 38%
+   Card: x 5%, y 56%
+
+2. id: inflation
+   Visible progress: 0.34 to 0.56.
+   Era: "T + 10⁻³⁶ s · GUT Era"
+   Title: "Cosmic Inflation"
+   Rows:
+   - Expansion factor: "≈ e⁶⁰  (×10²⁶)"
+   - Mechanism pill: tag "FIELD", text "INFLATON  φ → V(φ)"
+   Point: x 38%, y 50%
+   Card: x 53%, y 18%
+
+3. id: recombination
+   Visible progress: 0.58 to 0.79.
+   Era: "T + 380,000 yr"
+   Title: "First Light"
+   Rows:
+   - Plasma temperature: "≈ 3,000 K"
+   - Relic radiation pill: tag "CMB", text "2.725 K  TODAY"
+   Point: x 60%, y 45%
+   Card: x 6%, y 18%
+
+4. id: cosmic-web
+   Visible progress: 0.81 to 1.00.
+   Era: "T + 13.8 Gyr · Now"
+   Title: "The Cosmic Web"
+   Rows:
+   - Observable radius: "46.5 Gly"
+   - Cosmology pill: tag "ΛCDM", text "PLANCK 2018"
+   Point: x 46%, y 52%
+   Card: x 52%, y 56%
+
+
+CHAPTER II: WITNESS
+
+File: src\components\sections\Witness.tsx
+
+Purpose:
+- Second scroll-scrubbed frame-sequence chapter.
+- Shifts from cosmic history to observation/consciousness imagery.
+- Uses the same sticky/canvas/annotation architecture as Hero, with fewer annotations.
+
+Client component:
+- Uses React useEffect/useRef/useState.
+- Uses EyebrowBadge.
+- Does not use framer-motion for heading animation.
+
+Assets:
+- FRAME_COUNT = 97.
+- FRAME_PATH: /frames-2/frame_0001.jpg through /frames-2/frame_0097.jpg.
+- Each JPG is 1920x1080.
+
+Section layout:
+- section class: scroll-animation relative bg-black.
+- sticky top-0 h-screen viewport.
+- Canvas absolute full-screen.
+- Film grain overlay.
+- Same radial vignette, top gradient, bottom gradient as Hero.
+- Same 2px top progress line behavior.
+
+Image preload:
+- Loads all 97 images on mount.
+- Sets loaded true when all frames have loaded or errored.
+- There is no visible percent loading overlay in Witness. Until loaded, the canvas section may stay black with overlays/intro content.
+
+Canvas drawing:
+- Same cover-fit and DPR handling as Hero.
+- Same 1.3x mobile zoom for <=768px.
+
+Scroll progress:
+- Same progress calculation as Hero.
+- frameIndex = floor(progress * 97), clamped to 96.
+- Intro opacity and translateY fade out in first 8% of chapter scroll.
+- Progress bar scaleX(progress).
+
+Header:
+- Left: "WITNESS / 002"
+- Right: "And then someone looked back"
+- Same mono 11px uppercase styling as Hero.
+
+Intro copy:
+- Eyebrow: "Chapter II · The Witness"
+- H2:
+  "13.8 billion years"
+  "before an eye opened."
+- The second line uses bg-gradient-to-r from amber-200 via white to amber-300, bg-clip-text, text-transparent.
+- Paragraph:
+  "Every singularity is private until something looks at it. Scroll to watch the universe become aware of itself."
+- Scroll prompt: same as Hero.
+- Bottom timecode:
+  "APERTURE  ·  CLOSED → OPEN"
+  Hidden on mobile, md:block, mono 10px, text-white/40.
+
+Witness annotation card style:
+- Same card structure and typography as Hero.
+- Difference: no "Visible in" footer.
+- Difference: no LeaderLine is rendered, even though each annotation has a point value.
+- The Annotation type includes point coordinates, but the point is currently unused in the UI.
+
+Witness annotations:
+1. id: ember
+   Visible progress: 0.12 to 0.36.
+   Era: "Phase 01 · Pre-perception"
+   Title: "Embers along the lash"
+   Rows:
+   - Thermal trace: "≈ 1,400 K"
+   - Form pill: tag "STATE", text "MATTER NOT YET SEEN"
+   Point: x 50%, y 44% (currently unused)
+   Card: x 6%, y 60%
+
+2. id: opening
+   Visible progress: 0.40 to 0.66.
+   Era: "Phase 02 · First aperture"
+   Title: "The lid lifts"
+   Rows:
+   - Iris diameter: "f / 1.4 → f / 0.95"
+   - Reflex pill: tag "OPTIC", text "DARK ADAPTATION"
+   Point: x 52%, y 46% (currently unused)
+   Card: x 56%, y 16%
+
+3. id: singularity
+   Visible progress: 0.70 to 1.00.
+   Era: "Phase 03 · The witness"
+   Title: "A singularity in the iris"
+   Rows:
+   - Event horizon: "rₛ = 2GM / c²"
+   - Observer pill: tag "FRAME", text "PROPER · INFINITE TIME"
+   Point: x 50%, y 52% (currently unused)
+   Card: x 6%, y 16%
+
+
+CHAPTER III: COSMOS / ARCHIVE
+
+File: src\components\sections\Cosmos.tsx
+
+Purpose:
+- Replaces frame-sequence storytelling with a draggable infinite archive of 16 cosmic objects.
+- Object visuals are generated in CSS gradients, not bitmap images.
+- The experience has two horizontal rows drifting in opposite directions.
+
+Client component:
+- Uses React useEffect/useRef.
+- Uses smooothy Core and damp.
+- Uses EyebrowBadge.
+
+Section layout:
+- section class: relative overflow-hidden bg-black pb-24 pt-24 md:pb-32 md:pt-28.
+- Background overlays:
+  - top radial: rgba(120,90,255,0.12) fading to transparent at 55%.
+  - bottom radial: rgba(251,191,36,0.06) fading to transparent at 60%.
+- Top 2px line: bg-white/10.
+
+Header:
+- Left: "ARCHIVE / 003"
+- Right: "Drag · 13.8 Gyr of light"
+- Same mono 11px uppercase system style; right hidden on mobile.
+
+Intro content:
+- Container max width 1400px, px-6 md:px-10.
+- Eyebrow: "Chapter III · The Archive"
+- H2:
+  "Sixteen ghosts"
+  "of ancient light."
+- Second line gradient: amber-200 -> white -> amber-300, clipped to text.
+- Paragraph:
+  "Each of these was burning before language. Some before Earth. Drag the catalog to wander 13.8 billion years of visible light."
+
+Slider area:
+- mt-14 md:mt-16.
+- select-none.
+- Top row class: cosmic-slider flex cursor-grab overflow-hidden will-change-transform active:cursor-grabbing.
+- Bottom row same, with mt-5 md:mt-6.
+
+Smooth row hook:
+- hook: useSmoothRow(opts)
+- Creates a smooothy Core instance:
+  - infinite: true
+  - snap: false
+  - lerpFactor: opts.lerp or 0.08
+  - dragSensitivity: opts.drag or 0.005
+  - scrollInput: false
+  - speedDecay: 0.92
+- Grabs all [data-tile] nodes.
+- Animation loop:
+  - slider.update()
+  - If not dragging/touching, adds drift to slider.target.
+  - lerpedSpeed = damp(lerpedSpeed, slider.speed, 6, dt)
+  - clamped speed between -0.6 and 0.6
+  - skew = clamped * opts.skew
+  - scaleY = 1 - min(0.05, abs(clamped) * 0.45)
+  - blur = up to 5px based on speed
+  - Applies transform and filter to every tile.
+- Respects prefers-reduced-motion:
+  - driftRate becomes 0.
+  - skew becomes 0.
+  - scaleY stays 1.
+  - blur becomes 0.
+  - The slider itself still exists.
+
+Row settings:
+- Top row: lerp 0.07, skew 16, drift 0.18, normal direction.
+- Bottom row: lerp 0.09, skew 11, reverse true, drift 0.12.
+
+Tile layout:
+- Outer slide: cosmic-slide flex-shrink-0 px-2.5 md:px-3.
+- Tile: cosmic-tile relative aspect-[3/4] w-[72vw] max-w-[320px] overflow-hidden rounded-[24px] border border-white/10 bg-black md:w-[26vw] md:max-w-[360px].
+- Each tile has data-tile so the hook can transform it.
+
+Tile art:
+- CosmicArt creates:
+  1. absolute inset-0 gradient art from cosmicLayers(obj).
+  2. starfield overlay with two radial-dot backgrounds:
+     - bright 0.5px white stars at 62px x 78px grid.
+     - dimmer 0.4px white stars at 110px x 90px grid, offset 30px 25px.
+  3. film-grain overlay.
+
+cosmicLayers styles by type:
+- galaxy:
+  - flattened central ellipse for core.
+  - wider shell ellipse.
+  - conic swirl accents.
+  - solid radial void background.
+- nebula:
+  - multiple soft circular color clouds at 32%/38%, 70%/62%, 50%/80%.
+  - solid radial void background.
+- remnant:
+  - bright central circular core.
+  - radial shell.
+  - segmented conic explosion texture.
+  - solid radial void background.
+- planetary:
+  - central core.
+  - ring shell around 26-42%.
+  - outer accent ring around 48-62%.
+  - solid radial void background.
+
+Tile top overlay:
+- absolute inset-x-0 top-0 z-10 flex justify-between p-4.
+- Left catalog code, mono 10px.
+- Right classification pill, rounded, border white/15, bg-black/40, px-2 py-0.5, mono 8.5px, backdrop-blur-md.
+
+Tile vertical RA label:
+- absolute left-3 top-1/2 z-10.
+- text uses vertical-rl writing mode and rotate(180deg).
+
+Tile bottom info panel:
+- absolute inset-x-3 bottom-3 z-10.
+- rounded-[16px], border white/12, bg-black/45, p-3, backdrop-blur-xl, backdrop-saturate-150.
+- First row: object name and index "NN / 16".
+- Second row: amber dot, distance, white divider dot, observed text truncated.
+
+Archive footer:
+- Left: "16 / ∞ · Catalog open"
+- Right desktop-only controls:
+  "← drag" | "infinite" | "release →"
+- Mono 10px, uppercase, tracking 0.28em, text-white/40.
+
+Cosmic object data:
+
+Top row:
+1. M 42
+   Name: Orion Nebula
+   Type: nebula
+   Distance: 1,344 ly
+   Classification: EMISSION
+   Observed: 1610 / GALILEO
+   RA: 05ʰ 35ᵐ −05° 23′
+   Palette: core #fbbf24, shell #ec4899, void #150a24, accent #22d3ee
+
+2. M 31
+   Name: Andromeda
+   Type: galaxy
+   Distance: 2.5 Mly
+   Classification: SPIRAL
+   Observed: 964 / AL-SUFI
+   RA: 00ʰ 42ᵐ +41° 16′
+   Palette: core #fef3c7, shell #f59e0b, void #0a0716, accent #a855f7
+
+3. M 1
+   Name: Crab Nebula
+   Type: remnant
+   Distance: 6,500 ly
+   Classification: SN REMNANT
+   Observed: 1054 / SUNG
+   RA: 05ʰ 34ᵐ +22° 00′
+   Palette: core #fde68a, shell #dc2626, void #180808, accent #3b82f6
+
+4. NGC 7293
+   Name: Helix
+   Type: planetary
+   Distance: 650 ly
+   Classification: PLANETARY
+   Observed: 1824 / HARDING
+   RA: 22ʰ 29ᵐ −20° 50′
+   Palette: core #f87171, shell #06b6d4, void #06141c, accent #fbbf24
+
+5. M 104
+   Name: Sombrero
+   Type: galaxy
+   Distance: 31 Mly
+   Classification: LENTICULAR
+   Observed: 1781 / MÉCHAIN
+   RA: 12ʰ 39ᵐ −11° 37′
+   Palette: core #fef3c7, shell #a16207, void #0a0a14, accent #fb923c
+
+6. M 51
+   Name: Whirlpool
+   Type: galaxy
+   Distance: 23 Mly
+   Classification: SPIRAL
+   Observed: 1773 / MESSIER
+   RA: 13ʰ 29ᵐ +47° 11′
+   Palette: core #fbbf24, shell #3b82f6, void #070b22, accent #ec4899
+
+7. NGC 6543
+   Name: Cat's Eye
+   Type: planetary
+   Distance: 3,300 ly
+   Classification: PLANETARY
+   Observed: 1786 / HERSCHEL
+   RA: 17ʰ 58ᵐ +66° 38′
+   Palette: core #34d399, shell #7c3aed, void #06121a, accent #fde68a
+
+8. NGC 1300
+   Name: Barred Spiral
+   Type: galaxy
+   Distance: 61 Mly
+   Classification: SBbc
+   Observed: 1835 / HERSCHEL
+   RA: 03ʰ 20ᵐ −19° 25′
+   Palette: core #fef3c7, shell #0ea5e9, void #040816, accent #f97316
+
+Bottom row:
+9. M 16
+   Name: Eagle (Pillars)
+   Type: nebula
+   Distance: 7,000 ly
+   Classification: STAR FORM.
+   Observed: 1745 / DE CHÉSEAUX
+   RA: 18ʰ 18ᵐ −13° 49′
+   Palette: core #a78bfa, shell #f59e0b, void #0a081c, accent #22d3ee
+
+10. NGC 3372
+    Name: Carina
+    Type: nebula
+    Distance: 8,500 ly
+    Classification: EMISSION
+    Observed: 1751 / LACAILLE
+    RA: 10ʰ 45ᵐ −59° 52′
+    Palette: core #fbbf24, shell #ef4444, void #180808, accent #06b6d4
+
+11. Cas A
+    Name: Cassiopeia A
+    Type: remnant
+    Distance: 11,000 ly
+    Classification: SN REMNANT
+    Observed: 1947 / RYLE
+    RA: 23ʰ 23ᵐ +58° 49′
+    Palette: core #fde68a, shell #fb923c, void #0d0a14, accent #7c3aed
+
+12. M 17
+    Name: Omega
+    Type: nebula
+    Distance: 5,500 ly
+    Classification: EMISSION
+    Observed: 1745 / DE CHÉSEAUX
+    RA: 18ʰ 21ᵐ −16° 11′
+    Palette: core #fbbf24, shell #22d3ee, void #06121a, accent #ec4899
+
+13. NGC 6960
+    Name: Veil
+    Type: remnant
+    Distance: 2,400 ly
+    Classification: SN REMNANT
+    Observed: 1784 / HERSCHEL
+    RA: 20ʰ 45ᵐ +30° 43′
+    Palette: core #67e8f9, shell #a855f7, void #0a081c, accent #fde68a
+
+14. M 8
+    Name: Lagoon
+    Type: nebula
+    Distance: 4,100 ly
+    Classification: EMISSION
+    Observed: 1654 / HODIERNA
+    RA: 18ʰ 03ᵐ −24° 23′
+    Palette: core #f43f5e, shell #3b82f6, void #0a0816, accent #fbbf24
+
+15. SN 1987A
+    Name: Tarantula Echo
+    Type: remnant
+    Distance: 168,000 ly
+    Classification: SN REMNANT
+    Observed: 1987 / SHELTON
+    RA: 05ʰ 35ᵐ −69° 16′
+    Palette: core #fde68a, shell #dc2626, void #0d0014, accent #22d3ee
+
+16. NGC 1499
+    Name: California
+    Type: nebula
+    Distance: 1,000 ly
+    Classification: EMISSION
+    Observed: 1884 / BARNARD
+    RA: 04ʰ 03ᵐ +36° 25′
+    Palette: core #ef4444, shell #f97316, void #180a0a, accent #a855f7
+
+
+CHAPTER IV: CTA / DEVINI
+
+File: src\components\sections\CTA.tsx
+
+Purpose:
+- Ends the story by turning it into a business CTA for Devini.
+- Uses a full-viewport WebGL shader as a living background.
+
+Section layout:
+- section class: relative isolate min-h-[100dvh] overflow-hidden bg-black.
+- Shader layer: absolute inset-0 z-0, ShaderDemo_ATC h-full w-full.
+- Dark radial overlay:
+  radial-gradient(ellipse 80% 60% at 50% 55%, transparent 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.85) 100%)
+- Top divider: 2px white/10.
+- Content container: relative z-10 mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col px-6 md:px-10.
+
+Header:
+- pt-10 md:pt-14.
+- Left: "CHAPTER IV / 004"
+- Right desktop-only: "Signal · Open"
+- Same mono 11px uppercase wide tracking style.
+
+Main content:
+- flex-1, items-start, vertically centered.
+- Padding: pb-20 pt-16 md:pb-32 md:pt-24.
+- Eyebrow: "Chapter IV · The Invitation"
+- H2:
+  "Build with Devini."
+  "Devini." uses amber-200 -> white -> amber-300 clipped text gradient.
+- H2 style: mt-8 max-w-[18ch] text-5xl font-bold leading-[0.92] tracking-tighter text-white md:text-7xl lg:text-[124px].
+- Paragraph:
+  "Bring an idea, leave with a working artefact. We design, animate and ship interfaces that feel alive — pixel-perfect, performant, unmistakably yours."
+- Paragraph style: mt-8 max-w-[52ch] text-base leading-relaxed text-white/70 md:text-lg.
+
+CTA buttons:
+1. Primary button
+   - href: mailto:hello@devini.studio
+   - Copy: "Start a project"
+   - Icon: ArrowUpRight, 16px, bold.
+   - Style: inline-flex, rounded-full, bg-white, px-7 py-4, text-sm, font-semibold, tracking-tight, text-black.
+   - Hover: translateY(-2px).
+   - Active: translateY(1px).
+   - Shadow: 0 18px 40px -12px rgba(255,255,255,0.25), inset 0 1px 0 rgba(255,255,255,0.85).
+   - Icon hover: moves +2px x and -2px y.
+
+2. Secondary button
+   - href: #work
+   - Copy: "See the reel"
+   - Style: inline-flex, rounded-full, border white/15, bg-white/5, px-7 py-4, text-sm, font-medium, tracking-tight, text-white/85, backdrop-blur-md.
+   - Hover: bg-white/10.
+   - Contains amber-300 hero-dot pulse.
+   - Important: no current element in the app has id="work", so this anchor has no target unless one is added later.
+
+Footer:
+- Bottom row pb-8 md:pb-10.
+- Left: "EST · MMXXVI"
+- Right desktop-only:
+  "hello@devini.studio" | "+1 (415) 870-2207"
+- Mono 10px uppercase tracking 0.28em, text-white/45.
+
+
+CTA SHADER
+
+File: src\components\ui\atc-shader.tsx
+
+Component name:
+- ShaderDemo_ATC
+
+Canvas:
+- Receives className from CTA, usually h-full w-full.
+- Inline style: display block, background #000.
+
+Rendering:
+- WebGL2 context, premultipliedAlpha false.
+- Vertex shader draws a full-screen two-triangle plane from hard-coded clip-space positions.
+- Fragment shader:
+  - GLSL ES 3.00.
+  - Uniforms: u_res, u_time.
+  - 50-iteration loop.
+  - Uses cosine fields, rotations, z-depth accumulation, and tanh tonemapping.
+  - Produces a moving luminous abstract cosmic tunnel/signal field.
+- Device pixel ratio is clamped between 1 and 2.
+- Canvas resizes to clientWidth/clientHeight or window size.
+- Updates viewport and u_res on resize.
+- requestAnimationFrame drives u_time and redraws continuously.
+
+Fallback:
+- If WebGL2 is unavailable or shader compilation/linking fails, the effect returns early and leaves the black canvas background.
+
+
+RESPONSIVE BEHAVIOR
+
+Global scroll chapter height:
+- Desktop: 400vh.
+- <=1024px: 350vh.
+- <=768px: 300vh.
+
+Canvas rendering:
+- Hero and Witness cover-fit images to viewport.
+- On <=768px, image draw size is scaled to 130%, causing intentional crop/zoom for mobile.
+
+Header right-side copy:
+- Hidden until md breakpoint in Hero, Witness, Cosmos, CTA.
+
+Annotation cards:
+- Mobile: 78vw wide, max 360px.
+- md and up: 26vw wide, max 380px.
+- Positioned by viewport percentages.
+- Because card coordinates are hard-coded, copy length and card positions should be checked visually when editing annotations.
+
+Cosmos tiles:
+- Mobile: 72vw wide, max 320px.
+- md and up: 26vw wide, max 360px.
+- Aspect ratio fixed at 3/4.
+
+CTA:
+- min-height uses 100dvh, which is mobile-browser-aware.
+- Content is left-aligned and vertically centered.
+- Buttons wrap when needed.
+
+
+ACCESSIBILITY NOTES
+
+What is already present:
+- html lang="en".
+- Decorative overlays often use aria-hidden.
+- Hero h1 has aria-label for the animated split-letter headline.
+- Annotation wrappers receive aria-hidden={!isVisible}.
+- CTA actions are semantic anchors.
+
+Potential issues:
+- Hero and Witness canvases are visual-only but are not explicitly aria-hidden.
+- Scroll-scrubbed content and WebGL animation do not fully honor prefers-reduced-motion.
+- Cosmos honors reduced motion for drift/skew/blur, but still initializes the drag slider.
+- "See the reel" points to #work, but no target exists.
+- Witness annotation point coordinates exist in data but no leader markers render.
+- Frame sequences preload every image at once, which can be heavy on slow networks or memory-constrained devices.
+
+
+PERFORMANCE NOTES
+
+Heavy assets:
+- Hero preloads 121 full-HD JPGs.
+- Witness preloads 97 full-HD JPGs.
+- Total frame JPG payload is about 24.5 MB before caching.
+- Source MP4s are present in videos but not used at runtime.
+
+Runtime loops:
+- Lenis runs a global RAF loop.
+- Hero runs scroll/requestAnimationFrame work only after frames are loaded.
+- Witness runs scroll/requestAnimationFrame work only after frames are loaded.
+- Cosmos runs one RAF loop per row through useSmoothRow.
+- CTA shader runs a continuous RAF loop.
+
+Rendering choices:
+- Frame sequences are drawn manually to canvas rather than rendered as img/video.
+- Cosmos tiles use CSS gradients and starfield backgrounds rather than images.
+- Film grain uses animated CSS background layers.
+
+
+COPY INVENTORY
+
+Metadata:
+- "Origin — A Brief History of the Universe"
+- "Scroll through 13.8 billion years. From the singularity to the cosmic web — a visual essay on the origin of the universe."
+
+Hero:
+- "ORIGIN / 001"
+- "A scroll through deep time"
+- "Chapter I · The Origin"
+- "Everything began"
+- "with nothing."
+- "13.8 billion years ago, the universe was a point smaller than an atom. Scroll to watch it become galaxies, stars — and you."
+- "Scroll"
+- "Compressing 13.8 billion years"
+- "T + 0.000 → 13.8 Gyr"
+- "T = 0 · Planck Era"
+- "Singularity"
+- "Temperature"
+- "10³² K"
+- "Density"
+- "ρ ≈"
+- "10⁹³ g · cm⁻³"
+- "T + 10⁻³⁶ s · GUT Era"
+- "Cosmic Inflation"
+- "Expansion factor"
+- "≈ e⁶⁰  (×10²⁶)"
+- "Mechanism"
+- "FIELD"
+- "INFLATON  φ → V(φ)"
+- "T + 380,000 yr"
+- "First Light"
+- "Plasma temperature"
+- "≈ 3,000 K"
+- "Relic radiation"
+- "CMB"
+- "2.725 K  TODAY"
+- "T + 13.8 Gyr · Now"
+- "The Cosmic Web"
+- "Observable radius"
+- "46.5 Gly"
+- "Cosmology"
+- "ΛCDM"
+- "PLANCK 2018"
+- "Visible in"
+
+Witness:
+- "WITNESS / 002"
+- "And then someone looked back"
+- "Chapter II · The Witness"
+- "13.8 billion years"
+- "before an eye opened."
+- "Every singularity is private until something looks at it. Scroll to watch the universe become aware of itself."
+- "Scroll"
+- "APERTURE  ·  CLOSED → OPEN"
+- "Phase 01 · Pre-perception"
+- "Embers along the lash"
+- "Thermal trace"
+- "≈ 1,400 K"
+- "Form"
+- "STATE"
+- "MATTER NOT YET SEEN"
+- "Phase 02 · First aperture"
+- "The lid lifts"
+- "Iris diameter"
+- "f / 1.4 → f / 0.95"
+- "Reflex"
+- "OPTIC"
+- "DARK ADAPTATION"
+- "Phase 03 · The witness"
+- "A singularity in the iris"
+- "Event horizon"
+- "rₛ = 2GM / c²"
+- "Observer"
+- "FRAME"
+- "PROPER · INFINITE TIME"
+
+Cosmos:
+- "ARCHIVE / 003"
+- "Drag · 13.8 Gyr of light"
+- "Chapter III · The Archive"
+- "Sixteen ghosts"
+- "of ancient light."
+- "Each of these was burning before language. Some before Earth. Drag the catalog to wander 13.8 billion years of visible light."
+- "16 / ∞ · Catalog open"
+- "← drag"
+- "infinite"
+- "release →"
+- Object/catalog copy listed in the Cosmic object data section.
+
+CTA:
+- "CHAPTER IV / 004"
+- "Signal · Open"
+- "Chapter IV · The Invitation"
+- "Build with Devini."
+- "Bring an idea, leave with a working artefact. We design, animate and ship interfaces that feel alive — pixel-perfect, performant, unmistakably yours."
+- "Start a project"
+- "See the reel"
+- "EST · MMXXVI"
+- "hello@devini.studio"
+- "+1 (415) 870-2207"
+
+
+CHANGE GUIDE
+
+To change page order:
+- Edit src\app\page.tsx.
+
+To change metadata:
+- Edit metadata in src\app\layout.tsx.
+
+To change global fonts/theme/effects:
+- Edit src\app\layout.tsx for font loading.
+- Edit src\app\globals.css for tokens, reusable surfaces, film grain, headline frame, scroll height, and cosmic tile effects.
+
+To replace Hero frames:
+- Replace public\frames\frame_0001.jpg ... frame_NNNN.jpg.
+- Keep the same zero-padded naming pattern or update FRAME_PATH in Hero.tsx.
+- Update FRAME_COUNT in Hero.tsx to exactly match the number of frames.
+- Check first and last frame visually, because frameIndex is based on scroll progress.
+
+To replace Witness frames:
+- Replace public\frames-2\frame_0001.jpg ... frame_NNNN.jpg.
+- Update FRAME_COUNT in Witness.tsx.
+- Keep or adjust the mobile 1.3x canvas zoom.
+
+To edit annotations:
+- Hero annotations live in ANNOTATIONS inside Hero.tsx.
+- Witness annotations live in ANNOTATIONS inside Witness.tsx.
+- show/hide are normalized scroll progress values from 0 to 1.
+- point controls Hero leader marker location; Witness point is currently unused.
+- card controls top-left card placement in viewport percentages.
+
+To edit archive objects:
+- Top row data lives in ROW_TOP inside Cosmos.tsx.
+- Bottom row data lives in ROW_BOTTOM inside Cosmos.tsx.
+- type must be one of: nebula, galaxy, remnant, planetary.
+- palette controls generated art. Strong contrast between void and core/shell/accent is important.
+
+To edit archive movement:
+- Adjust topRow = useSmoothRow({ lerp, skew, drift }).
+- Adjust botRow = useSmoothRow({ lerp, skew, reverse, drift }).
+- Adjust hook defaults for dragSensitivity, speedDecay, blur, skew, and scale behavior.
+
+To edit CTA:
+- Main copy and links are in CTA.tsx.
+- Shader behavior is in atc-shader.tsx.
+- Primary contact href is mailto:hello@devini.studio.
+- Footer phone is +1 (415) 870-2207.
+- Add an element with id="work" or change the "See the reel" href if that button should navigate.
+
+
+KNOWN UNUSED OR QUESTIONABLE ITEMS
+
+- .card-surface is defined but unused.
+- .pill-surface is defined but unused.
+- .text-shimmer-overlay is defined but unused.
+- Witness annotation point values are defined but unused.
+- "See the reel" links to #work, but no #work target exists.
+- package.json includes "geist", but fonts are loaded with next/font/google.
+- public default SVG assets are present but unused.
+- videos source MP4s are present but unused at runtime.
+- The app has no loading.tsx, error.tsx, not-found.tsx, or route handlers.
+- The current page is client-heavy: every major visual section is a client component.
+
+
+OVERALL DESIGN READ
+
+The experience should feel like a premium cinematic scrollytelling reel rather than a conventional SaaS page. The key identity pieces are:
+- Deep black canvas sections.
+- High-contrast white editorial typography.
+- Amber as the scientific/highlight signal color.
+- Geist Mono micro-labels for instrument-panel credibility.
+- Glassmorphic data cards that feel like observational overlays.
+- Heavy use of viewport-filling visuals, not boxed cards.
+- A transition from cosmic origin, to perception, to archive, to commercial invitation.
+
+When extending the app, preserve the rhythm:
+- Full-screen chapter with short metadata header.
+- Eyebrow badge.
+- Large restrained headline.
+- One compact paragraph.
+- Thin progress/divider lines.
+- Motion that supports the visual essay instead of adding generic decoration.
